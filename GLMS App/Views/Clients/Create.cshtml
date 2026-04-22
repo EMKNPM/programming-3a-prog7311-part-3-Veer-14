@@ -1,0 +1,124 @@
+﻿@model GLMS_App.Models.Client
+
+@{
+    ViewData["Title"] = "Create";
+}
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        color: blue;
+        overflow-x: hidden;
+        position: relative;
+        background-color: #ffffff;
+    }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.8;
+            background-size: 120px 120px;
+            background-repeat: repeat;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M10 10 H110 V110 H10 Z M30 30 H90 V90 H30 Z M50 50 H70 V70 H50 Z' fill='none' stroke='%231e3a8a' stroke-width='8'/></svg>");
+        }
+
+    .container-custom {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.6s ease-in-out;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    h1, h4 {
+        text-align: center;
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 25px;
+        padding: 6px 18px;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        border: none;
+    }
+
+    .btn-danger {
+        border-radius: 25px;
+    }
+
+    .text-center-links {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+<div class="container">
+    <div class="container-custom">
+
+        <h1>Create Client</h1>
+        <h4>Client</h4>
+        <hr />
+
+        <form asp-action="Create">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ContactDetails"></label>
+                <input asp-for="ContactDetails" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Region"></label>
+                <input asp-for="Region" class="form-control" />
+            </div>
+
+            <div class="form-group text-center">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+
+        </form>
+
+        <div class="text-center-links">
+            <a asp-action="Index">Back to List</a>
+        </div>
+
+    </div>
+</div>

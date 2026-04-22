@@ -1,0 +1,201 @@
+﻿@model IEnumerable<GLMS_App.Models.Client>
+
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clients</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: blue;
+            overflow-x: hidden;
+            position: relative;
+            background-color: #ffffff;
+        }
+
+            
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                opacity: 0.8; 
+                background-size: 120px 120px;
+                background-repeat: repeat;
+               
+                background-image: url("data:image/svg+xml;utf8, <svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'> <path d=' M10 10 H110 V110 H10 Z M30 30 H90 V90 H30 Z M50 50 H70 V70 H50 Z ' fill='none' stroke='%231e3a8a' stroke-width='8'/> </svg>");
+            }
+
+        table th,
+        table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .table {
+            margin: auto;
+            width: 95%;
+        }
+
+     
+        .container-custom {
+            position: relative;
+            z-index: 1;
+            margin-top: 50px;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        h1 {
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e3a8a;
+        }
+
+        thead {
+            background: #eff6ff;
+        }
+
+        th {
+            border: none !important;
+            color: #1e3a8a;
+            font-weight: 600;
+        }
+
+        td {
+            border-top: 1px solid #e2e8f0 !important;
+        }
+
+        tr {
+            transition: all 0.2s ease;
+        }
+
+            tr:hover {
+                background: #f1f5f9;
+                transform: scale(1.01);
+            }
+
+        
+        .btn-custom {
+            padding: 8px 16px;
+            border-radius: 25px;
+            border: none;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.25s ease;
+            margin-right: 5px;
+            display: inline-block;
+        }
+
+        .btn-primary-custom {
+            background: #2563eb;
+            color: #fff;
+        }
+
+            .btn-primary-custom:hover {
+                background: #1d4ed8;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+            }
+
+        .btn-secondary-custom {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+            .btn-secondary-custom:hover {
+                background: #cbd5f5;
+                transform: translateY(-2px);
+            }
+
+        .btn-danger-custom {
+            background: #ef4444;
+            color: #fff;
+        }
+
+            .btn-danger-custom:hover {
+                background: #dc2626;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+            }
+
+        .create-btn {
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container d-flex justify-content-center">
+        <div class="container-custom w-100" style="max-width: 1000px;">
+
+            <div class="text-center mb-4">
+
+                <h1 class="mb-3">Clients</h1>
+
+                <a asp-action="Create" class="btn-custom btn-primary-custom create-btn">
+                    + Create New Client
+                </a>
+
+            </div>
+
+            <table class="table text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>@Html.DisplayNameFor(model => model.ContactDetails)</th>
+                        <th>@Html.DisplayNameFor(model => model.Region)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ContactDetails)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Region)</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-custom btn-primary-custom">Edit</a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn-custom btn-secondary-custom">Details</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn-custom btn-danger-custom">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</body>
+</html>

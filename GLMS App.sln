@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36429.23
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS App", "GLMS App\GLMS App.csproj", "{CBD638DE-28A6-4EED-B3FC-6B8A12112DDD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS_App.Tests", "GLMS_App.Tests\GLMS_App.Tests.csproj", "{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CBD638DE-28A6-4EED-B3FC-6B8A12112DDD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBD638DE-28A6-4EED-B3FC-6B8A12112DDD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBD638DE-28A6-4EED-B3FC-6B8A12112DDD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBD638DE-28A6-4EED-B3FC-6B8A12112DDD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D78422E3-2CB8-4895-A536-DB2365BDB845}
+	EndGlobalSection
+EndGlobal

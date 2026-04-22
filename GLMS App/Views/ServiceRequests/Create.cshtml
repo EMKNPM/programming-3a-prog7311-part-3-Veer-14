@@ -1,0 +1,206 @@
+﻿@model GLMS_App.Models.ServiceRequest
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        color: #1e3a8a;
+        overflow-x: hidden;
+        position: relative;
+        background-color: #ffffff;
+    }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.8;
+            background-size: 120px 120px;
+            background-repeat: repeat;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M10 10 H110 V110 H10 Z M30 30 H90 V90 H30 Z M50 50 H70 V70 H50 Z' fill='none' stroke='%231e3a8a' stroke-width='8'/></svg>");
+        }
+
+    .container-custom {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    h1, h4 {
+        text-align: center;
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 25px;
+        padding: 6px 18px;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        border: none;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container-custom">
+
+    <h1>Create</h1>
+    <h4>Service Request</h4>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <form asp-action="Create">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <!-- Contract -->
+                <div class="form-group">
+                    <label asp-for="ContractId" class="control-label"></label>
+                    <select asp-for="ContractId" class="form-control" asp-items="ViewBag.ContractId"></select>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label asp-for="Description" class="control-label"></label>
+                    <input asp-for="Description" class="form-control" />
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <!-- Currency -->
+                <div class="form-group">
+                    <label>Currency (You are entering)</label>
+                    <select id="fromCurrency" class="form-control">
+                        <option value="USD">$ USD</option>
+                        <option value="EUR">€ EUR</option>
+                        <option value="GBP">£ GBP</option>
+                        <option value="ZAR">R ZAR</option>
+                    </select>
+                </div>
+
+                <!-- Amount -->
+                <div class="form-group">
+                    <label asp-for="Cost" class="control-label">Amount</label>
+                    <input asp-for="Cost" class="form-control" id="Cost" />
+                    <span asp-validation-for="Cost" class="text-danger"></span>
+                </div>
+
+                <!-- Converted -->
+                <div class="form-group">
+                    <label>Converted to ZAR</label>
+                    <input class="form-control" id="CostZAR_Display" readonly />
+                </div>
+
+                <!-- Hidden ZAR -->
+                <input type="hidden" asp-for="CostZAR" id="CostZAR" />
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label asp-for="Status" class="control-label"></label>
+                    <input asp-for="Status" class="form-control" />
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <br />
+
+                <div class="form-group text-center">
+                    <input type="submit" value="Create" class="btn btn-primary" />
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        <a asp-action="Index">Back to List</a>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const costInput = document.getElementById("Cost");
+        const fromCurrency = document.getElementById("fromCurrency");
+        const display = document.getElementById("CostZAR_Display");
+        const hiddenZar = document.getElementById("CostZAR");
+
+        let timeout = null;
+
+        async function convertToZar() {
+            let amount = costInput.value;
+            let currency = fromCurrency.value;
+
+            if (!amount || isNaN(amount)) {
+                display.value = "";
+                hiddenZar.value = "";
+                return;
+            }
+
+            try {
+                let response = await fetch(`/api/currency/convert-to-zar?amount=${amount}&from=${currency}`);
+
+                if (!response.ok) {
+                    let err = await response.text();
+                    console.error(err);
+                    display.value = "Conversion error";
+                    return;
+                }
+
+                let data = await response.json();
+
+                display.value = "R " + data.zar.toFixed(2);
+                hiddenZar.value = data.zar.toFixed(2);
+
+            } catch (error) {
+                console.error(error);
+                display.value = "Service unavailable";
+            }
+        }
+
+        costInput.addEventListener("input", () => {
+            clearTimeout(timeout);
+            timeout = setTimeout(convertToZar, 300);
+        });
+
+        fromCurrency.addEventListener("change", convertToZar);
+    </script>
+}

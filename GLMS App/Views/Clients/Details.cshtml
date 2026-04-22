@@ -1,0 +1,153 @@
+﻿@model GLMS_App.Models.Client
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        color: blue;
+        overflow-x: hidden;
+        position: relative;
+        background-color: #ffffff;
+    }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.8;
+            background-size: 120px 120px;
+            background-repeat: repeat;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M10 10 H110 V110 H10 Z M30 30 H90 V90 H30 Z M50 50 H70 V70 H50 Z' fill='none' stroke='%231e3a8a' stroke-width='8'/></svg>");
+        }
+
+    .btn-custom {
+        padding: 8px 16px;
+        border-radius: 25px;
+        border: none;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.25s ease;
+        margin-right: 5px;
+        display: inline-block;
+    }
+
+    .btn-primary-custom {
+        background: #2563eb;
+        color: #fff;
+    }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+    .btn-secondary-custom {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+        .btn-secondary-custom:hover {
+            background: #cbd5f5;
+            transform: translateY(-2px);
+        }
+
+    .container-custom {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.6s ease-in-out;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    h1, h4 {
+        text-align: center;
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    dl.row {
+        margin-top: 20px;
+    }
+
+    dt {
+        font-weight: 600;
+        color: #1e3a8a;
+    }
+
+    dd {
+        margin-bottom: 10px;
+    }
+
+    .text-center-links {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    a {
+        text-decoration: none;
+        color: #2563eb;
+        font-weight: 500;
+    }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="container-custom">
+
+        <h1>Client Details</h1>
+        <h4>Overview</h4>
+        <hr />
+
+        <dl class="row">
+            <dt class="col-sm-4">Name</dt>
+            <dd class="col-sm-8">@Model.Name</dd>
+
+            <dt class="col-sm-4">Contact Details</dt>
+            <dd class="col-sm-8">@Model.ContactDetails</dd>
+
+            <dt class="col-sm-4">Region</dt>
+            <dd class="col-sm-8">@Model.Region</dd>
+        </dl>
+
+        <div class="text-center-links">
+            <div class="text-center-links">
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-custom btn-primary-custom">
+                    Edit
+                </a>
+
+                <a asp-action="Index" class="btn-custom btn-secondary-custom">
+                    Back to List
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

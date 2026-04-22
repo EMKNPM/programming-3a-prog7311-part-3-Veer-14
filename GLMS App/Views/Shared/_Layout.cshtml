@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GLMS_App</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: #1e3a8a;
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+
+            /* GLOBAL PATTERN BACKGROUND */
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                opacity: 0.8;
+                background-size: 120px 120px;
+                background-repeat: repeat;
+                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M10 10 H110 V110 H10 Z M30 30 H90 V90 M50 50 H70 V70' fill='none' stroke='%231e3a8a' stroke-width='8'/></svg>");
+            }
+
+        /* CONTENT ABOVE BACKGROUND */
+        .container, main {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* GLASS NAVBAR (MATCH CONTRACT STYLE) */
+        .navbar {
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.85) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            color: #1e3a8a !important;
+        }
+
+        .nav-link {
+            color: #1e3a8a !important;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            .nav-link:hover {
+                color: #2563eb !important;
+                transform: translateY(-1px);
+            }
+
+        /* REMOVE FOOTER COMPLETELY SPACE */
+        footer {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light mb-3">
+            <div class="container-fluid">
+
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    GLMS_App
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
+                    <ul class="navbar-nav flex-grow-1">
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Clients" asp-action="Index">Clients</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Contracts" asp-action="Index">Contracts</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="ServiceRequests" asp-action="Index">
+                                Service Requests
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

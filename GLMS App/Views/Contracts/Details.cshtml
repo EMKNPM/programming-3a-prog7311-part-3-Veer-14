@@ -1,0 +1,133 @@
+﻿@model GLMS_App.Models.Contract
+
+@{
+    ViewData["Title"] = "Contract Details";
+}
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        color: #1e3a8a;
+        overflow-x: hidden;
+        position: relative;
+        background-color: #ffffff;
+    }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.8;
+            background-size: 120px 120px;
+            background-repeat: repeat;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M10 10 H110 V110 H10 Z M30 30 H90 V90 H30 Z M50 50 H70 V70 H50 Z' fill='none' stroke='%231e3a8a' stroke-width='8'/></svg>");
+        }
+
+    .container-custom {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    /* ================= BUTTON SYSTEM (RESTORED) ================= */
+
+    .btn-custom {
+        padding: 8px 16px;
+        border-radius: 25px;
+        border: none;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.25s ease;
+        margin-right: 5px;
+        display: inline-block;
+    }
+
+    .btn-primary-custom {
+        background: #2563eb;
+        color: #fff;
+    }
+
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+    .btn-secondary-custom {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+        .btn-secondary-custom:hover {
+            background: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+    .btn-danger-custom {
+        background: #ef4444;
+        color: #fff;
+    }
+
+        .btn-danger-custom:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 25px;
+    }
+
+    h1, h2, h4 {
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .cost-box {
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        background: #f1f5ff;
+        font-weight: 600;
+        text-align: center;
+    }
+</style>
+
+<div class="container-custom text-center">
+
+    <h2>Contract Details</h2>
+
+    <p><strong>Client:</strong> @Model.ClientId</p>
+    <p><strong>Start:</strong> @Model.StartDate?.ToShortDateString()</p>
+    <p><strong>End:</strong> @Model.EndDate?.ToShortDateString()</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <p><strong>Service:</strong> @Model.ServiceLevel</p>
+
+    @if (!string.IsNullOrEmpty(Model.FilePath))
+    {
+        <p>
+            <a href="~/files/@Model.FilePath" target="_blank">View PDF</a>
+        </p>
+    }
+
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+
+</div>

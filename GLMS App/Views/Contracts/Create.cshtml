@@ -1,0 +1,203 @@
+﻿@model GLMS_App.Models.Contract
+
+@{
+    ViewData["Title"] = "Create Contract";
+}
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        color: #1e3a8a;
+        overflow-x: hidden;
+        position: relative;
+        background-color: #ffffff;
+    }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.8;
+            background-size: 120px 120px;
+            background-repeat: repeat;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M10 10 H110 V110 H10 Z M30 30 H90 V90 H30 Z M50 50 H70 V70 H50 Z' fill='none' stroke='%231e3a8a' stroke-width='8'/></svg>");
+        }
+
+    .container-custom {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.6s ease-in-out;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    h1, h4 {
+        text-align: center;
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 25px;
+        padding: 6px 18px;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        border: none;
+    }
+
+    .text-center-links {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .cost-box {
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        background: #f1f5ff;
+        font-weight: 600;
+        color: #1e3a8a;
+        text-align: center;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="container-custom">
+
+        <h1>Create Contract</h1>
+        <h4>Contract</h4>
+        <hr />
+
+        <form asp-action="Create" enctype="multipart/form-data">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- CLIENT -->
+            <div class="form-group">
+                <label asp-for="ClientId">Client</label>
+                <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId"></select>
+            </div>
+
+            <!-- SERVICE LEVEL -->
+            <div class="form-group">
+                <label asp-for="ServiceLevel"></label>
+                <select asp-for="ServiceLevel" id="ServiceLevel" class="form-control">
+                    <option value="Local">Local</option>
+                    <option value="International">International</option>
+                </select>
+            </div>
+
+            <!-- COST DISPLAY (NEW) -->
+            <div class="cost-box">
+                Estimated Cost: <span id="costDisplay">R 0.00</span>
+            </div>
+
+            <!-- STATUS -->
+            <div class="form-group">
+                <label asp-for="Status"></label>
+                <select asp-for="Status" class="form-control">
+                    <option value="Draft">Draft</option>
+                    <option value="Active">Active</option>
+                    <option value="Expired">Expired</option>
+                    <option value="OnHold">OnHold</option>
+                </select>
+            </div>
+
+            <!-- START DATE -->
+            <div class="form-group">
+                <label asp-for="StartDate"></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+            </div>
+
+            <!-- END DATE -->
+            <div class="form-group">
+                <label asp-for="EndDate"></label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+            </div>
+
+            <!-- FILE -->
+            <div class="form-group">
+                <label>Upload Contract (PDF)</label>
+                <input type="file" name="file" class="form-control" />
+            </div>
+
+            <!-- EXTRAS -->
+            <div class="form-group">
+                <label>Extras</label><br />
+
+                <input type="checkbox" name="Insurance" value="true" /> Insurance<br />
+                <input type="checkbox" name="Express" value="true" /> Express Delivery
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="form-group text-center">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+
+        </form>
+
+        <div class="text-center-links">
+            <a asp-action="Index">Back to List</a>
+        </div>
+
+    </div>
+</div>
+
+<!-- COST CALCULATION SCRIPT -->
+<script>
+    function calculateCost() {
+        let service = document.getElementById("ServiceLevel").value;
+        let insurance = document.querySelector("input[name='Insurance']").checked;
+        let express = document.querySelector("input[name='Express']").checked;
+
+        let cost = 0;
+
+        // Base pricing
+        if (service === "Local") cost = 1000;
+        if (service === "International") cost = 2000;
+
+        // Decorator logic
+        if (insurance) cost += 200;
+        if (express) cost += 500;
+
+        document.getElementById("costDisplay").innerText = "R " + cost.toFixed(2);
+    }
+
+    document.getElementById("ServiceLevel").addEventListener("change", calculateCost);
+    document.querySelector("input[name='Insurance']").addEventListener("change", calculateCost);
+    document.querySelector("input[name='Express']").addEventListener("change", calculateCost);
+
+    // initial load
+    calculateCost();
+</script>
