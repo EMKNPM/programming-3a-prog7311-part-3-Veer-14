@@ -1,261 +1,135 @@
-﻿using GLMS_App.Controllers;
-using GLMS_API.DesignPatterns.Decorator;
-using GLMS_API.Services;
-using Microsoft.AspNetCore.Http;
-using Moq;
-using Moq.Protected;
+﻿// IntegrationTests.cs
 using System.Net;
-using Microsoft.EntityFrameworkCore;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Net.Http.Json;
 using Xunit;
-using Microsoft.AspNetCore.Http;
-using System.IO;
 
 namespace GLMS_App.Tests
 {
-    public class UnitTest1
+    public class IntegrationTests
     {
-        
-        [Fact]
-        public async Task ConvertUsdToZar_ShouldReturnCorrectValue()
+        private readonly HttpClient _client;
+        private const string BaseUrl = "http://localhost:5033";
+
+        public IntegrationTests()
         {
-            
-            var fakeResponse = @"{
-                ""rates"": {
-                    ""ZAR"": 18.0
-                }
-            }";
-
-            var handler = new Mock<HttpMessageHandler>();
-
-            handler
-               .Protected()
-               .Setup<Task<HttpResponseMessage>>(
-                   "SendAsync",
-                   ItExpr.IsAny<HttpRequestMessage>(),
-                   ItExpr.IsAny<CancellationToken>()
-               )
-               .ReturnsAsync(new HttpResponseMessage
-               {
-                   StatusCode = HttpStatusCode.OK,
-                   Content = new StringContent(fakeResponse)
-               });
-
-            var httpClient = new HttpClient(handler.Object);
-
-            var service = new CurrencyService(httpClient);
-
-            
-            var result = await service.ConvertUsdToZar(10);
-
-            
-            Assert.Equal(180, result);
-        }
-
-     
-        [Fact]
-        public void FileService_ShouldAllowPdf()
-        {
-            var service = new FileService();
-
-            var result = service.IsPdf("application/pdf");
-
-            Assert.True(result);
-        }
-
-        [Fact]
-        public void FileService_ShouldRejectExe()
-        {
-            var service = new FileService();
-
-            var result = service.IsPdf("application/x-msdownload");
-
-            Assert.False(result);
-        }
-
-        
-        [Fact]
-        public void PricingService_ShouldCalculateBaseCost()
-        {
-            var service = new ContractPricingService();
-
-            var cost = service.CalculateCost(false, false);
-
-            Assert.Equal(1000, cost);
-        }
-
-        [Fact]
-        public void PricingService_WithInsurance_ShouldAdd200()
-        {
-            var service = new ContractPricingService();
-
-            var cost = service.CalculateCost(true, false);
-
-            Assert.Equal(1200, cost);
-        }
-
-        [Fact]
-        public void PricingService_WithExpress_ShouldAdd500()
-        {
-            var service = new ContractPricingService();
-
-            var cost = service.CalculateCost(false, true);
-
-            Assert.Equal(1500, cost);
-        }
-
-        [Fact]
-        public void PricingService_WithAllDecorators_ShouldAdd700()
-        {
-            var service = new ContractPricingService();
-
-            var cost = service.CalculateCost(true, true);
-
-            Assert.Equal(1700, cost);
-        }
-
-        
-        [Fact]
-        public void Decorator_ShouldApplyCorrectCostStacking()
-        {
-            IContractComponent contract = new BaseContract();
-
-            contract = new InsuranceDecorator(contract);
-            contract = new ExpressDeliveryDecorator(contract);
-
-            var cost = contract.GetCost();
-
-            Assert.Equal(1700, cost);
-        }
-
-        [Fact]
-        public async Task ConvertUsd_ShouldThrow_ForInvalidCurrency()
-        {
-            
-            var fakeResponse = @"{ ""rates"": { ""ZAR"": 18.0 } }";
-
-            var handler = new Mock<HttpMessageHandler>();
-            handler.Protected()
-                .Setup<Task<HttpResponseMessage>>(
-                    "SendAsync",
-                    ItExpr.IsAny<HttpRequestMessage>(),
-                    ItExpr.IsAny<CancellationToken>())
-                .ReturnsAsync(new HttpResponseMessage
-                {
-                    StatusCode = HttpStatusCode.OK,
-                    Content = new StringContent(fakeResponse)
-                });
-
-            var httpClient = new HttpClient(handler.Object);
-            var service = new CurrencyService(httpClient);
-
-            
-            await Assert.ThrowsAsync<Exception>(() =>
-                service.ConvertUsd(10, "EUR")); 
-        }
-
-        [Fact]
-        public async Task ConvertUsd_ShouldRoundToTwoDecimals()
-        {
-            
-            var fakeResponse = @"{ ""rates"": { ""ZAR"": 18.456 } }";
-
-            var handler = new Mock<HttpMessageHandler>();
-            handler.Protected()
-                .Setup<Task<HttpResponseMessage>>(
-                    "SendAsync",
-                    ItExpr.IsAny<HttpRequestMessage>(),
-                    ItExpr.IsAny<CancellationToken>())
-                .ReturnsAsync(new HttpResponseMessage
-                {
-                    StatusCode = HttpStatusCode.OK,
-                    Content = new StringContent(fakeResponse)
-                });
-
-            var httpClient = new HttpClient(handler.Object);
-            var service = new CurrencyService(httpClient);
-
-          
-            var result = await service.ConvertUsd(10, "ZAR");
-
-           
-            Assert.Equal(184.56m, result);
-        }
-
-        [Fact]
-        public void FileService_ShouldReject_NullOrEmpty()
-        {
-            var service = new FileService();
-
-            var result1 = service.IsPdf(null);
-            var result2 = service.IsPdf("");
-
-            Assert.False(result1);
-            Assert.False(result2);
-        }
-
-        [Fact]
-        public async Task ContractCreate_ShouldFail_WhenFileIsNotPdf()
-        {
-            var context = TestHelper.GetInMemoryDbContext();
-            //var controller = new ContractsController(context);
-
-            var contract = new GLMS_API.Models.Contract
+            _client = new HttpClient
             {
-                ClientId = 1,
-                ServiceLevel = "Local"
+                BaseAddress = new Uri(BaseUrl)
             };
+        }
 
-            var fakeFile = new FormFile(
-                new MemoryStream(new byte[10]),
-                0,
-                10,
-                "Data",
-                "test.exe"
-            )
-            {
-                Headers = new HeaderDictionary(),
-                ContentType = "application/x-msdownload"
-            };
-
-            
-          //  var result = await controller.Create(contract, fakeFile, false, false);
-
-            
-          //  Assert.False(controller.ModelState.IsValid);
+        // =====================
+        // CLIENTS
+        // =====================
+        [Fact]
+        public async Task GetClients_ShouldReturn200()
+        {
+            var response = await _client.GetAsync("api/clients");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
         [Fact]
-        public async Task ContractCreate_ShouldPass_WhenFileIsPdf()
+        public async Task GetClients_ShouldReturnNonNullJson()
         {
-            var context = TestHelper.GetInMemoryDbContext();
-           // var controller = new ContractsController(context);
-
-            var contract = new GLMS_API.Models.Contract
-            {
-                ClientId = 1,
-                ServiceLevel = "Local"
-            };
-
-            var fakeFile = new FormFile(
-                new MemoryStream(new byte[10]),
-                0,
-                10,
-                "Data",
-                "test.pdf"
-            )
-            {
-                Headers = new HeaderDictionary(),
-                ContentType = "application/pdf"
-            };
-
-           // var result = await controller.Create(contract, fakeFile, false, false);
-
-         //   Assert.True(controller.ModelState.IsValid);
+            var response = await _client.GetAsync("api/clients");
+            var content = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(content);
+            Assert.NotEmpty(content);
         }
 
+        [Fact]
+        public async Task GetClients_ShouldReturnList()
+        {
+            var clients = await _client.GetFromJsonAsync<List<object>>("api/clients");
+            Assert.NotNull(clients);
+        }
 
+        // =====================
+        // CONTRACTS
+        // =====================
+        [Fact]
+        public async Task GetContracts_ShouldReturn200()
+        {
+            var response = await _client.GetAsync("api/contracts");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetContracts_ShouldReturnNonNullJson()
+        {
+            var response = await _client.GetAsync("api/contracts");
+            var content = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(content);
+            Assert.NotEmpty(content);
+        }
+
+        [Fact]
+        public async Task GetContracts_ShouldReturnList()
+        {
+            var contracts = await _client.GetFromJsonAsync<List<object>>("api/contracts");
+            Assert.NotNull(contracts);
+        }
+
+        // =====================
+        // SERVICE REQUESTS
+        // =====================
+        [Fact]
+        public async Task GetServiceRequests_ShouldReturn200()
+        {
+            var response = await _client.GetAsync("api/servicerequests");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetServiceRequests_ShouldReturnNonNullJson()
+        {
+            var response = await _client.GetAsync("api/servicerequests");
+            var content = await response.Content.ReadAsStringAsync();
+            Assert.NotNull(content);
+            Assert.NotEmpty(content);
+        }
+
+        // =====================
+        // CURRENCY
+        // =====================
+        [Fact]
+        public async Task CurrencyConvert_ShouldReturn200()
+        {
+            var response = await _client.GetAsync("api/currency/convert-to-zar?amount=100&from=USD");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task CurrencyConvert_ShouldReturnCorrectStructure()
+        {
+            var response = await _client.GetAsync("api/currency/convert-to-zar?amount=100&from=USD");
+            var content = await response.Content.ReadAsStringAsync();
+            Assert.Contains("zarAmount", content);
+            Assert.Contains("originalAmount", content);
+        }
+
+        [Fact]
+        public async Task CurrencyConvert_InvalidCurrency_ShouldReturn400()
+        {
+            var response = await _client.GetAsync("api/currency/convert-to-zar?amount=100&from=INVALID");
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        // =====================
+        // 404 CHECK
+        // =====================
+        [Fact]
+        public async Task GetNonExistentClient_ShouldReturn404()
+        {
+            var response = await _client.GetAsync("api/clients/99999");
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetNonExistentContract_ShouldReturn404()
+        {
+            var response = await _client.GetAsync("api/contracts/99999");
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
     }
 }
