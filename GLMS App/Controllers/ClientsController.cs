@@ -1,45 +1,31 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using GLMS_App.Data;
-using GLMS_App.Models;
+using GLMS_App.DTOs;
 
 namespace GLMS_App.Controllers
 {
     public class ClientsController : Controller
     {
-        private readonly GLMS_AppContext _context;
+        private readonly HttpClient _httpClient;
 
-        public ClientsController(GLMS_AppContext context)
+        public ClientsController(IHttpClientFactory factory)
         {
-            _context = context;
+            _httpClient = factory.CreateClient("GLMS_API");
         }
 
         // GET: Clients
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Client.ToListAsync());
+            var clients = await _httpClient.GetFromJsonAsync<List<ClientDto>>("api/clients");
+            return View(clients);
         }
 
         // GET: Clients/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var client = await _context.Client
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var client = await _httpClient.GetFromJsonAsync<ClientDto>($"api/clients/{id}");
             if (client == null)
-            {
                 return NotFound();
-            }
-
             return View(client);
         }
 
@@ -50,87 +36,47 @@ namespace GLMS_App.Controllers
         }
 
         // POST: Clients/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,ContactDetails,Region")] Client client)
+        public async Task<IActionResult> Create(ClientDto client)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(client);
-                await _context.SaveChangesAsync();
+            var response = await _httpClient.PostAsJsonAsync("api/clients", client);
+            if (response.IsSuccessStatusCode)
                 return RedirectToAction(nameof(Index));
-            }
             return View(client);
         }
 
         // GET: Clients/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var client = await _context.Client.FindAsync(id);
+            var client = await _httpClient.GetFromJsonAsync<ClientDto>($"api/clients/{id}");
             if (client == null)
-            {
                 return NotFound();
-            }
             return View(client);
         }
 
         // POST: Clients/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,ContactDetails,Region")] Client client)
+        public async Task<IActionResult> Edit(int id, ClientDto client)
         {
             if (id != client.Id)
-            {
                 return NotFound();
-            }
-
-            if (ModelState.IsValid)
+            var response = await _httpClient.PutAsJsonAsync($"api/clients/{id}", client);
+            if (!response.IsSuccessStatusCode)
             {
-                try
-                {
-                    _context.Update(client);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ClientExists(client.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError("", "Unable to update client.");
+                return View(client);
             }
-            return View(client);
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Clients/Delete/5
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var client = await _context.Client
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var client = await _httpClient.GetFromJsonAsync<ClientDto>($"api/clients/{id}");
             if (client == null)
-            {
                 return NotFound();
-            }
-
             return View(client);
         }
 
@@ -139,19 +85,12 @@ namespace GLMS_App.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var client = await _context.Client.FindAsync(id);
-            if (client != null)
+            var response = await _httpClient.DeleteAsync($"api/clients/{id}");
+            if (!response.IsSuccessStatusCode)
             {
-                _context.Client.Remove(client);
+                ModelState.AddModelError("", "Unable to delete client.");
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool ClientExists(int id)
-        {
-            return _context.Client.Any(e => e.Id == id);
         }
     }
 }

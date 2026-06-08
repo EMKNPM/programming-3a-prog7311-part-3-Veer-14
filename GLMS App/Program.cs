@@ -1,36 +1,32 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using GLMS_App.Data;
-using GLMS_App.Services;
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<GLMS_AppContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("GLMS_AppContext") ?? throw new InvalidOperationException("Connection string 'GLMS_AppContext' not found.")));
 
-// Add services to the container.
+var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddControllersWithViews();
-builder.Services.AddHttpClient<CurrencyService>();
+
+var apiBaseAddress = builder.Configuration["GLMS_API_HostAddress"] ?? "http://localhost:5033";
+
+builder.Services.AddHttpClient("GLMS_API", client =>
+{
+    client.BaseAddress = new Uri(apiBaseAddress);
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
 app.UseAuthorization();
-
 app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

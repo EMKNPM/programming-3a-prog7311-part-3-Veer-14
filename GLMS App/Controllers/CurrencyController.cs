@@ -1,41 +1,46 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using GLMS_App.Services;
-using System.Threading.Tasks;
+﻿using System.Net.Http.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GLMS_App.Controllers
 {
-    [Route("api/currency")]
-    [ApiController]
-    public class CurrencyController : ControllerBase
+    public class CurrencyController : Controller
     {
-        private readonly CurrencyService _currencyService;
+        private readonly HttpClient _httpClient;
 
-        public CurrencyController(CurrencyService currencyService)
+        public CurrencyController(IHttpClientFactory factory)
         {
-            _currencyService = currencyService;
+            _httpClient = factory.CreateClient("GLMS_API");
         }
 
-        [HttpGet("convert-to-zar")]
-        public async Task<IActionResult> ConvertToZar(decimal amount, string from)
+        public IActionResult Index() => View();
+
+        [HttpPost]
+        public async Task<IActionResult> Convert(decimal amount, string from)
         {
-            var rates = await _currencyService.GetRates();
-
-            if (!rates.ContainsKey(from) || !rates.ContainsKey("ZAR"))
-                return BadRequest("Invalid currency");
-
-            decimal zar;
-
-            if (from == "ZAR")
+            try
             {
-                zar = amount;
+                var result = await _httpClient.GetFromJsonAsync<CurrencyResult>(
+                    $"api/currency/convert-to-zar?amount={amount}&from={from}");
+                return View("Result", result);
             }
-            else
+            catch
             {
-                decimal usdAmount = amount / rates[from];
-                zar = usdAmount * rates["ZAR"];
+                ModelState.AddModelError("", "Unable to connect to Currency API.");
+                return View("Index");
             }
-
-            return Ok(new { zar = Math.Round(zar, 2) });
         }
+    }
+
+    public class CurrencyResult
+    {
+        [JsonPropertyName("originalAmount")]
+        public decimal OriginalAmount { get; set; }
+
+        [JsonPropertyName("currency")]
+        public string Currency { get; set; }
+
+        [JsonPropertyName("zarAmount")]
+        public decimal ZarAmount { get; set; }
     }
 }

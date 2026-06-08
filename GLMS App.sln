@@ -7,6 +7,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS App", "GLMS App\GLMS A
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS_App.Tests", "GLMS_App.Tests\GLMS_App.Tests.csproj", "{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS_API", "GLMS_API\GLMS_API.csproj", "{89354D72-E0F4-46AC-84B7-7D1AF362E8D1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		docker-compose.yml = docker-compose.yml
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +28,10 @@ Global
 		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{99AB9FAF-FA3A-4FF9-8AF2-F916C2066699}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89354D72-E0F4-46AC-84B7-7D1AF362E8D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89354D72-E0F4-46AC-84B7-7D1AF362E8D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89354D72-E0F4-46AC-84B7-7D1AF362E8D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89354D72-E0F4-46AC-84B7-7D1AF362E8D1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

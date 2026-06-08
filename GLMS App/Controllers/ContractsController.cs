@@ -1,227 +1,92 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using GLMS_App.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http;
-using GLMS_App.Data;
-using GLMS_App.Models;
-using GLMS_App.DesignPatterns.AbstractFactory;
-using GLMS_App.DesignPatterns.Decorator;
-using GLMS_App.Services;
+using System.Net.Http.Json;
 
 namespace GLMS_App.Controllers
 {
     public class ContractsController : Controller
     {
-        private readonly GLMS_AppContext _context;
-        private readonly FileService _fileService;
+        private readonly HttpClient _httpClient;
 
-        public ContractsController(GLMS_AppContext context)
+        public ContractsController(IHttpClientFactory factory)
         {
-            _context = context;
-            _fileService = new FileService();
+            _httpClient = factory.CreateClient("GLMS_API");
         }
 
-        // GET: Contracts
         public async Task<IActionResult> Index(DateTime? startDate, DateTime? endDate, string status)
         {
-            var contracts = _context.Contract
-                .Include(c => c.Client)
-                .AsQueryable();
+            var contracts = await _httpClient.GetFromJsonAsync<List<ContractDto>>("api/contracts");
+
+            if (contracts == null)
+                return View(new List<ContractDto>());
 
             if (startDate.HasValue)
-                contracts = contracts.Where(c => c.StartDate >= startDate.Value);
-
+                contracts = contracts.Where(c => c.StartDate >= startDate.Value).ToList();
             if (endDate.HasValue)
-                contracts = contracts.Where(c => c.EndDate <= endDate.Value);
+                contracts = contracts.Where(c => c.EndDate <= endDate.Value).ToList();
+            if (!string.IsNullOrWhiteSpace(status))
+                contracts = contracts.Where(c => c.Status == status).ToList();
 
-            if (!string.IsNullOrEmpty(status))
-                contracts = contracts.Where(c => c.Status == status);
-
-            return View(await contracts.ToListAsync());
+            return View(contracts);
         }
 
-        // GET: Details (FIXED - THIS WAS MISSING)
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-                return NotFound();
-
-            var contract = await _context.Contract
-                .Include(c => c.Client)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (contract == null)
-                return NotFound();
-
+            var contract = await _httpClient.GetFromJsonAsync<ContractDto>($"api/contracts/{id}");
+            if (contract == null) return NotFound();
             return View(contract);
         }
 
-        // GET: Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["ClientId"] = new SelectList(_context.Client, "Id", "Id");
+            var clients = await _httpClient.GetFromJsonAsync<List<ClientDto>>("api/clients");
+            ViewBag.ClientId = new SelectList(clients, "Id", "Name");
             return View();
         }
 
-        // POST: Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            Contract contract,
-            IFormFile file,
-            bool Insurance,
-            bool Express)
+        public async Task<IActionResult> Create(ContractDto contract)
         {
-            if (file != null && file.Length > 0)
-            {
-                if (!_fileService.IsPdf(file.ContentType))
-                {
-                    ModelState.AddModelError("", "Only PDF files are allowed.");
-                }
-                else
-                {
-                    var folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/files");
+            var response = await _httpClient.PostAsJsonAsync("api/contracts", contract);
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-                    if (!Directory.Exists(folderPath))
-                        Directory.CreateDirectory(folderPath);
-
-                    var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
-                    var filePath = Path.Combine(folderPath, fileName);
-
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await file.CopyToAsync(stream);
-                    }
-
-                    contract.FilePath = fileName;
-                }
-            }
-
-            if (!ModelState.IsValid)
-            {
-                ViewData["ClientId"] = new SelectList(_context.Client, "Id", "Id", contract.ClientId);
-                return View(contract);
-            }
-
-            contract.ServiceLevel = contract.ServiceLevel?.Trim();
-
-            if (contract.ServiceLevel != "Local" && contract.ServiceLevel != "International")
-            {
-                ModelState.AddModelError("", "Invalid service level.");
-                ViewData["ClientId"] = new SelectList(_context.Client, "Id", "Id", contract.ClientId);
-                return View(contract);
-            }
-
-            IContractFactory factory = contract.ServiceLevel switch
-            {
-                "Local" => new LocalContractFactory(),
-                "International" => new InternationalContractFactory(),
-                _ => null
-            };
-
-            if (factory == null)
-            {
-                ModelState.AddModelError("", "Factory error.");
-                ViewData["ClientId"] = new SelectList(_context.Client, "Id", "Id", contract.ClientId);
-                return View(contract);
-            }
-
-            var newContract = factory.CreateContract();
-
-            newContract.ClientId = contract.ClientId;
-            newContract.StartDate = contract.StartDate;
-            newContract.EndDate = contract.EndDate;
-            newContract.Status = contract.Status;
-            newContract.FilePath = contract.FilePath;
-            newContract.ServiceLevel = contract.ServiceLevel;
-
-            IContractComponent decorated = new BaseContract();
-
-            if (Insurance)
-                decorated = new InsuranceDecorator(decorated);
-
-            if (Express)
-                decorated = new ExpressDeliveryDecorator(decorated);
-
-            decimal cost = decorated.GetCost();
-
-            _context.Add(newContract);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        // GET: Edit
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var contract = await _context.Contract.FindAsync(id);
-            if (contract == null) return NotFound();
-
-            ViewData["ClientId"] = new SelectList(_context.Client, "Id", "Id", contract.ClientId);
+            var clients = await _httpClient.GetFromJsonAsync<List<ClientDto>>("api/clients");
+            ViewBag.ClientId = new SelectList(clients, "Id", "Name", contract.ClientId);
+            ModelState.AddModelError("", "Unable to create contract.");
             return View(contract);
         }
 
-        // POST: Edit
+        public async Task<IActionResult> Edit(int id)
+        {
+            var contract = await _httpClient.GetFromJsonAsync<ContractDto>($"api/contracts/{id}");
+            if (contract == null) return NotFound();
+
+            var clients = await _httpClient.GetFromJsonAsync<List<ClientDto>>("api/clients");
+            ViewBag.ClientId = new SelectList(clients, "Id", "Name", contract.ClientId);
+            return View(contract);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Contract contract, IFormFile file)
+        public async Task<IActionResult> Edit(int id, ContractDto contract)
         {
             if (id != contract.Id) return NotFound();
-
-            if (!ModelState.IsValid)
+            var response = await _httpClient.PutAsJsonAsync($"api/contracts/{id}", contract);
+            if (!response.IsSuccessStatusCode)
             {
-                ViewData["ClientId"] = new SelectList(_context.Client, "Id", "Id", contract.ClientId);
+                ModelState.AddModelError("", "Unable to update contract.");
                 return View(contract);
             }
-
-            if (file != null && file.Length > 0)
-            {
-                if (!_fileService.IsPdf(file.ContentType))
-                {
-                    ModelState.AddModelError("", "Only PDF files are allowed.");
-                    return View(contract);
-                }
-
-                var folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/files");
-
-                if (!Directory.Exists(folderPath))
-                    Directory.CreateDirectory(folderPath);
-
-                var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
-                var filePath = Path.Combine(folderPath, fileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                contract.FilePath = fileName;
-            }
-
-            _context.Update(contract);
-            await _context.SaveChangesAsync();
-
             return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (id == null)
-                return NotFound();
-
-            var contract = await _context.Contract
-                .Include(c => c.Client)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (contract == null)
-                return NotFound();
-
+            var contract = await _httpClient.GetFromJsonAsync<ContractDto>($"api/contracts/{id}");
+            if (contract == null) return NotFound();
             return View(contract);
         }
 
@@ -229,25 +94,9 @@ namespace GLMS_App.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var contract = await _context.Contract.FindAsync(id);
-
-            if (contract == null)
-                return NotFound();
-
-            // OPTIONAL: delete file from wwwroot
-            if (!string.IsNullOrEmpty(contract.FilePath))
-            {
-                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/files", contract.FilePath);
-
-                if (System.IO.File.Exists(filePath))
-                {
-                    System.IO.File.Delete(filePath);
-                }
-            }
-
-            _context.Contract.Remove(contract);
-            await _context.SaveChangesAsync();
-
+            var response = await _httpClient.DeleteAsync($"api/contracts/{id}");
+            if (!response.IsSuccessStatusCode)
+                ModelState.AddModelError("", "Unable to delete contract.");
             return RedirectToAction(nameof(Index));
         }
     }

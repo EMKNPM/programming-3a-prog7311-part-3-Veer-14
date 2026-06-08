@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GLMS App\GLMS App.csproj" />
+    <ProjectReference Include="..\GLMS_API\GLMS_API.csproj" />
   </ItemGroup>
 
   <ItemGroup>

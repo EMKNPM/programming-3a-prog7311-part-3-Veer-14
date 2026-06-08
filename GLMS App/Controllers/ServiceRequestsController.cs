@@ -1,189 +1,97 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using GLMS_App.Data;
-using GLMS_App.Models;
-using GLMS_App.Services;
-using GLMS_App.DesignPatterns.Command;
+using GLMS_App.DTOs;
 
 namespace GLMS_App.Controllers
 {
     public class ServiceRequestsController : Controller
     {
-        private readonly GLMS_AppContext _context;
-        private readonly CurrencyService _currencyService;
+        private readonly HttpClient _httpClient;
 
-        public ServiceRequestsController(GLMS_AppContext context, CurrencyService currencyService)
+        public ServiceRequestsController(IHttpClientFactory factory)
         {
-            _context = context;
-            _currencyService = currencyService;
+            _httpClient = factory.CreateClient("GLMS_API");
         }
 
-        // GET: ServiceRequests
         public async Task<IActionResult> Index()
         {
-            var data = _context.ServiceRequest.Include(s => s.Contract);
-            return View(await data.ToListAsync());
+            var requests = await _httpClient.GetFromJsonAsync<List<ServiceRequestDto>>("api/servicerequests");
+            return View(requests ?? new List<ServiceRequestDto>());
         }
 
-        // GET: ServiceRequests/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Details(int id)
         {
-            var activeContracts = _context.Contract
-                .Where(c => c.Status != "Expired" && c.Status != "OnHold")
-                .ToList();
+            var requests = await _httpClient.GetFromJsonAsync<List<ServiceRequestDto>>("api/servicerequests");
+            var item = requests?.FirstOrDefault(x => x.Id == id);
+            if (item == null) return NotFound();
+            return View(item);
+        }
 
-            ViewData["ContractId"] = new SelectList(activeContracts, "Id", "Id");
+        public async Task<IActionResult> Create()
+        {
+            var contracts = await _httpClient.GetFromJsonAsync<List<ContractDto>>("api/contracts");
+            ViewBag.ContractId = new SelectList(contracts, "Id", "Id");
             return View();
         }
 
-        // POST: ServiceRequests/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Bind("Id,ContractId,Description,Cost,Status")] ServiceRequest serviceRequest)
+        public async Task<IActionResult> Create(ServiceRequestDto serviceRequest)
         {
-            var contract = await _context.Contract
-                .FirstOrDefaultAsync(c => c.Id == serviceRequest.ContractId);
+            var response = await _httpClient.PostAsJsonAsync("api/servicerequests", serviceRequest);
+            if (response.IsSuccessStatusCode)
+                return RedirectToAction(nameof(Index));
 
-            if (contract == null)
-            {
-                ModelState.AddModelError("", "Invalid contract selected.");
-            }
-            else if (contract.Status == "Expired" || contract.Status == "OnHold")
-            {
-                ModelState.AddModelError("", "Cannot create Service Request for an inactive contract.");
-            }
-
-            if (!serviceRequest.Cost.HasValue)
-            {
-                ModelState.AddModelError("", "Cost is required.");
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    // COMMAND PATTERN USED HERE
-                    ICommand command = new CreateServiceRequestCommand(
-                        _context,
-                        serviceRequest,
-                        _currencyService
-                    );
-
-                    await command.Execute();
-
-                    return RedirectToAction(nameof(Index));
-                }
-                catch
-                {
-                    ModelState.AddModelError("", "Currency service is currently unavailable.");
-                    return View(serviceRequest);
-                }
-            }
-
-            ViewData["ContractId"] = new SelectList(_context.Contract, "Id", "Id", serviceRequest.ContractId);
+            var contracts = await _httpClient.GetFromJsonAsync<List<ContractDto>>("api/contracts");
+            ViewBag.ContractId = new SelectList(contracts, "Id", "Id", serviceRequest.ContractId);
+            ModelState.AddModelError("", "Unable to create service request.");
             return View(serviceRequest);
         }
 
-        // GET: ServiceRequests/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null) return NotFound();
+            var requests = await _httpClient.GetFromJsonAsync<List<ServiceRequestDto>>("api/servicerequests");
+            var item = requests?.FirstOrDefault(x => x.Id == id);
+            if (item == null) return NotFound();
 
-            var serviceRequest = await _context.ServiceRequest.FindAsync(id);
-            if (serviceRequest == null) return NotFound();
-
-            ViewData["ContractId"] = new SelectList(_context.Contract, "Id", "Id", serviceRequest.ContractId);
-            return View(serviceRequest);
+            var contracts = await _httpClient.GetFromJsonAsync<List<ContractDto>>("api/contracts");
+            ViewBag.ContractId = new SelectList(contracts, "Id", "Id", item.ContractId);
+            return View(item);
         }
 
-        // POST: ServiceRequests/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id,
-            [Bind("Id,ContractId,Description,Cost,Status")] ServiceRequest serviceRequest)
+        public async Task<IActionResult> Edit(int id, ServiceRequestDto serviceRequest)
         {
-            if (id != serviceRequest.Id)
-                return NotFound();
-
-            if (!serviceRequest.Cost.HasValue)
+            if (id != serviceRequest.Id) return NotFound();
+            var response = await _httpClient.PutAsJsonAsync($"api/servicerequests/{id}", serviceRequest);
+            if (!response.IsSuccessStatusCode)
             {
-                ModelState.AddModelError("", "Cost is required.");
+                var contracts = await _httpClient.GetFromJsonAsync<List<ContractDto>>("api/contracts");
+                ViewBag.ContractId = new SelectList(contracts, "Id", "Id", serviceRequest.ContractId);
+                ModelState.AddModelError("", "Unable to update service request.");
+                return View(serviceRequest);
             }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    serviceRequest.CostZAR = await _currencyService
-                        .ConvertUsdToZar(serviceRequest.Cost.Value);
-
-                    _context.Update(serviceRequest);
-                    await _context.SaveChangesAsync();
-
-                    return RedirectToAction(nameof(Index));
-                }
-                catch
-                {
-                    ModelState.AddModelError("", "Currency service failed.");
-                }
-            }
-
-            ViewData["ContractId"] = new SelectList(_context.Contract, "Id", "Id", serviceRequest.ContractId);
-            return View(serviceRequest);
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: ServiceRequests/Delete/5
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (id == null) return NotFound();
-
-            var serviceRequest = await _context.ServiceRequest
-                .Include(s => s.Contract)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (serviceRequest == null) return NotFound();
-
-            return View(serviceRequest);
+            var requests = await _httpClient.GetFromJsonAsync<List<ServiceRequestDto>>("api/servicerequests");
+            var item = requests?.FirstOrDefault(x => x.Id == id);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        // POST: ServiceRequests/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var serviceRequest = await _context.ServiceRequest.FindAsync(id);
-
-            if (serviceRequest != null)
-                _context.ServiceRequest.Remove(serviceRequest);
-
-            await _context.SaveChangesAsync();
+            var response = await _httpClient.DeleteAsync($"api/servicerequests/{id}");
+            if (!response.IsSuccessStatusCode)
+                ModelState.AddModelError("", "Unable to delete service request.");
             return RedirectToAction(nameof(Index));
-        }
-
-        // GET: ServiceRequests/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var serviceRequest = await _context.ServiceRequest
-                .Include(s => s.Contract)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (serviceRequest == null)
-            {
-                return NotFound();
-            }
-
-            return View(serviceRequest);
         }
     }
 }
